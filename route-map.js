@@ -43,28 +43,46 @@ const RouteMapModule = (() => {
     return visited;
   }
 
-  // Генерація посилання на багатоточковий маршрут у Google Maps
+  // Витягуємо читабельну назву місця з оригінального посилання Google Maps або беремо title + district
+  function getPlaceQueryForMaps(item) {
+    if (item.mapsUrl) {
+      const match = item.mapsUrl.match(/\/maps\/place\/([^\/]+)/);
+      if (match && match[1]) {
+        try {
+          const decoded = decodeURIComponent(match[1].replace(/\+/g, " ")).trim();
+          if (decoded) {
+            return `${decoded}, ${item.district || "Gdańsk"}`;
+          }
+        } catch (e) {
+          // Якщо декодування не вдалося — використовуємо fallback нижче
+        }
+      }
+    }
+    return `${item.title}, ${item.district || "Gdańsk"}`;
+  }
+
+  // Генерація посилання на багатоточковий маршрут у Google Maps із назвами місць
   function buildGoogleMapsRouteUrl(items) {
     if (!items || items.length === 0) return "";
     if (items.length === 1) {
-      return `https://www.google.com/maps/search/?api=1&query=${items[0].lat},${items[0].lng}`;
+      return items[0].mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(getPlaceQueryForMaps(items[0]))}`;
     }
 
-    const origin = `${items[0].lat},${items[0].lng}`;
-    const destination = `${items[items.length - 1].lat},${items[items.length - 1].lng}`;
+    const origin = encodeURIComponent(getPlaceQueryForMaps(items[0]));
+    const destination = encodeURIComponent(getPlaceQueryForMaps(items[items.length - 1]));
     const waypoints = items
       .slice(1, -1)
-      .map((i) => `${i.lat},${i.lng}`)
-      .join("|");
+      .map((i) => encodeURIComponent(getPlaceQueryForMaps(i)))
+      .join("%7C");
 
     let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=walking`;
     if (waypoints) {
-      url += `&waypoints=${encodeURIComponent(waypoints)}`;
+      url += `&waypoints=${waypoints}`;
     }
     return url;
   }
 
-  // Рендер інтерактивної мапи Leaflet у контейнері
+  // Рендер інтерактивної мапи OpenStreetMap у контейнері
   function render(items) {
     const mapSection = document.getElementById("route-map-section");
     if (!mapSection) return;
@@ -88,9 +106,9 @@ const RouteMapModule = (() => {
 
     if (!mapInstance) {
       mapInstance = L.map("route-map", { zoomControl: false });
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap",
-        maxZoom: 18,
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
       }).addTo(mapInstance);
       mapLayerGroup = L.layerGroup().addTo(mapInstance);
     }
@@ -131,7 +149,7 @@ const RouteMapModule = (() => {
       L.polyline(latLngs, {
         color: "#d97706",
         weight: 3.5,
-        opacity: 0.85,
+        opacity: 0.9,
         dashArray: "6, 8",
       }).addTo(mapLayerGroup);
     }

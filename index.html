@@ -590,8 +590,15 @@
         lines.push(`Коментар: ${note}`);
       }
 
-      if (selectedItems.length > 0) {
-        lines.push(`\nМаршрут на карті:\n${RouteMapModule.buildGoogleMapsRouteUrl(selectedItems)}`);
+      if (selectedItems.length === 0) {
+        lines.push("• Поки що без конкретних точок — покладаюся на твій вибір!");
+      } else {
+        selectedItems.forEach((item, index) => {
+          lines.push(`${index + 1}. ${item.title} (${item.district})`);
+          if (item.mapsUrl) {
+            lines.push(`  📍 ${item.mapsUrl}`);
+          }
+        });
       }
 
       lines.push("\nДо сплати: 0 zł / натурою");
