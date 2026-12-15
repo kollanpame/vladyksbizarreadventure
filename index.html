@@ -70,7 +70,7 @@
   <main class="max-w-md mx-auto px-4 pt-4">
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/70 mb-5">
       <p class="text-sm text-stone-700 leading-relaxed">
-        Привіт! Я зібрала список класних місць у Гданську — без жорсткого розкладу. Накидай у кошик усе, на що є настрій, а я автоматично складу маршрут на мапі.
+        Христос ся рождає! Проведемо ці чудові два тижні у Ґданську разом – а ця штучка нам допоможе;*
       </p>
     </section>
 
@@ -208,7 +208,7 @@
           <textarea 
             id="order-note" 
             rows="2" 
-            placeholder="Наприклад: хочу обов'язково спробувати місцеві вафлі або виспатися 24-го..."
+            placeholder="До котрої повернутися, яке облачення вдягнути (тобі, або й мені)..."
             class="w-full rounded-xl border border-stone-200 p-3 text-sm focus:outline-none focus:border-stone-900 resize-none"
           ></textarea>
         </div>
@@ -226,7 +226,7 @@
           id="copy-btn"
           class="w-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium text-xs py-2.5 px-4 rounded-xl transition-all"
         >
-          Просто скопіювати чек і посилання на маршрут
+          Просто скопіювати чек із лінками
         </button>
       </div>
     </div>
@@ -245,8 +245,8 @@
 
     const CATEGORIES = [
       { id: "all", label: "Усе меню" },
-      { id: "warm", label: "Погрітися й поїсти" },
       { id: "home", label: "Наші оселі" },
+      { id: "warm", label: "Погрітися й поїсти" },
       { id: "walk", label: "Прогулянки й море" },
       { id: "vibe", label: "Атмосфера та вогники" },
       { id: "culture", label: "Музеї й цікавинки" }
@@ -257,7 +257,7 @@
       { id: "23.12", label: "23.12", sub: "ср • приїзд", receiptValue: "23 грудня (ср)", defaultHomeIndex: 0 },
       { id: "24.12", label: "24.12", sub: "чт • Святвечір", receiptValue: "24 грудня (чт, Святвечір)", defaultHomeIndex: 0 },
       { id: "25.12", label: "25.12", sub: "пт • Різдво", receiptValue: "25 грудня (пт, Різдво)", defaultHomeIndex: 0 },
-      { id: "26.12", label: "26.12", sub: "сб • вихідний", receiptValue: "26 грудня (сб)", defaultHomeIndex: 0 },
+      { id: "26.12", label: "26.12", sub: "сб • вертеп", receiptValue: "26 грудня (сб)", defaultHomeIndex: 0 },
       { id: "27.12", label: "27.12", sub: "нд", receiptValue: "27 грудня (нд)", defaultHomeIndex: 0 },
       { id: "28.12", label: "28.12", sub: "пн", receiptValue: "28 грудня (пн)", defaultHomeIndex: 0 },
       { id: "29.12", label: "29.12", sub: "вт", receiptValue: "29 грудня (вт)", defaultHomeIndex: 0 },
@@ -275,7 +275,7 @@
     let selectedCategory = "all";
     let cartIds = [];
     let selectedDateId = "today";
-    let selectedPace = "Тюленячий режим (повільно і з какао)";
+    let selectedPace = "Тюленячий режим (повільно і з чайком)";
 
     function parseCSV(text) {
       const rows = [];
@@ -365,7 +365,7 @@
             onclick="setCategory('${cat.id}')"
             class="whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-medium transition-all border ${
               isActive 
-                ? "bg-stone-900 text-white border-stone-900 shadow-xs" 
+                ? "bg-stone-800 text-white border-stone-900 shadow-xs" 
                 : "bg-white text-stone-600 border-stone-200 hover:border-stone-300"
             }"
           >
