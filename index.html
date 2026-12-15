@@ -58,30 +58,25 @@
         <p class="text-xs text-stone-500 mt-0.5">Спецдоставка • 23.12 – 03.01 • 0 zł</p>
       </div>
       <span class="text-xs font-medium bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200/70">
-        для Владика ✨
+        Для Владика ✨
       </span>
     </div>
   </header>
 
   <main class="max-w-md mx-auto px-4 pt-4">
-    
-    <!-- Вітальний банер -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/70 mb-5">
       <p class="text-sm text-stone-700 leading-relaxed">
-        Привіт! Я зібрала список класних місць у Гданську — без жорсткого розкладу. Накидай у кошик усе, на що є настрій, обери день, а я організую маршрут.
+        Привіт! Я зібрала список класних місць у Гданську — без жорсткого розкладу. Накидай у кошик усе, на що є настрій, а я автоматично складу маршрут на мапі.
       </p>
     </section>
 
-    <!-- Фільтри за вайбом -->
     <section class="mb-5">
       <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- Список локацій -->
     <section id="locations-list" class="space-y-3.5">
       <div class="text-center py-10 text-xs text-stone-400">Завантажуємо меню вражень...</div>
     </section>
-
   </main>
 
   <!-- Плаваюча панель кошика внизу екрана -->
@@ -96,19 +91,18 @@
           <span id="cart-badge" class="bg-amber-400 text-stone-950 font-bold text-xs w-6 h-6 rounded-full flex items-center justify-center">
             0
           </span>
-          <span class="text-sm">Переглянути замовлення</span>
+          <span class="text-sm">Маршрут і замовлення</span>
         </div>
-        <span class="text-sm text-stone-300">Оформити →</span>
+        <span class="text-sm text-stone-300">Відкрити →</span>
       </button>
     </div>
   </div>
 
-  <!-- Модальне вікно кошика та оформлення -->
+  <!-- Модальне вікно кошика та маршруту -->
   <div id="cart-modal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeCart()" class="absolute inset-0 bg-stone-950/50 backdrop-blur-xs transition-opacity"></div>
     
-    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl max-h-[90vh] flex flex-col shadow-2xl">
-      
+    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl max-h-[92vh] flex flex-col shadow-2xl">
       <div class="px-5 pt-3 pb-4 border-b border-stone-100">
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between">
@@ -123,24 +117,54 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
-        
         <!-- Вибір дати -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
             На коли плануємо?
           </label>
-          <div id="date-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            <!-- Чипси дат рендеряться через JS -->
+          <div id="date-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Контейнер для інтерактивної мапи з route-map.js -->
+        <div id="route-map-section" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Маршрут на мапі</h3>
+            <button 
+              type="button" 
+              onclick="handleOptimizeRoute()" 
+              id="optimize-btn"
+              class="text-[11px] font-medium text-amber-800 bg-amber-100/80 hover:bg-amber-200/80 px-2.5 py-1 rounded-lg transition-colors"
+            >
+              ✨ Оптимізувати порядок
+            </button>
+          </div>
+          
+          <div id="route-map" class="w-full h-52 rounded-2xl border border-stone-200 overflow-hidden z-10 relative"></div>
+          
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span id="route-distance-label" class="text-[11px] text-stone-400"></span>
+            <a 
+              id="google-maps-route-link" 
+              href="#" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="text-xs font-semibold text-stone-800 hover:text-amber-700 underline underline-offset-2"
+            >
+              Відкрити маршрут у Google Maps ↗
+            </a>
           </div>
         </div>
 
-        <!-- Вибрані локації -->
+        <!-- Порядок точок -->
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Вибрані локації</h3>
-          <div id="cart-items-container" class="space-y-2.5"></div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Порядок точок</h3>
+            <span class="text-[11px] text-stone-400">↑↓ змінити чергу</span>
+          </div>
+          <div id="cart-items-container" class="space-y-2"></div>
         </div>
 
-        <!-- Комплімент від закладу -->
+        <!-- Бонус -->
         <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 flex items-start gap-3">
           <span class="text-xl">🎁</span>
           <div>
@@ -149,7 +173,7 @@
           </div>
         </div>
 
-        <!-- Вибір темпу -->
+        <!-- Темп -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
             Який темп беремо?
@@ -164,7 +188,7 @@
           </div>
         </div>
 
-        <!-- Побажання / коментар -->
+        <!-- Коментар -->
         <div>
           <label for="order-note" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">
             Побажання до замовлення (необов'язково)
@@ -183,33 +207,35 @@
           onclick="sendToTelegram()"
           class="w-full bg-[#24A1DE] hover:bg-[#2090c7] active:scale-[0.99] transition-all text-white font-semibold text-sm py-3.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2"
         >
-          <span>Відправити замовлення в Telegram</span>
+          <span>Відправити маршрут у Telegram</span>
         </button>
         <button 
           onclick="copyReceipt()"
           id="copy-btn"
           class="w-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium text-xs py-2.5 px-4 rounded-xl transition-all"
         >
-          Просто скопіювати чек у буфер обміну
+          Просто скопіювати чек і посилання на маршрут
         </button>
       </div>
-
     </div>
   </div>
+
+  <!-- Підключаємо окремий модуль мапи маршруту -->
+  <script src="./route-map.js"></script>
 
   <script>
     // ==========================================
     // 1. НАЛАШТУВАННЯ (ВСТАВ СВОЇ ДАНІ ТУТ)
     // ==========================================
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSa6uXGHmhA4ZZP0ZhS20PLCSuQq86_OzSkH5LJf1N45S5n5clBoXlTbq-lWg5Lf3tR4kfCXcYKSqPM/pub?gid=825991580&single=true&output=csv";
-    const YOUR_TELEGRAM_USERNAME = "gossamery30"; // Твій нік без @ (наприклад: "polina_k")
+    const SHEET_CSV_URL = "ВСТАВ_СЮДИ_ПОСИЛАННЯ_НА_ОПУБЛІКОВАНИЙ_CSV";
+    const YOUR_TELEGRAM_USERNAME = ""; // Твій нік без @ (наприклад: "polina_k")
 
     const CATEGORIES = [
       { id: "all", label: "Усе меню" },
-      { id: "warm", label: "Погрітися й поїсти" },
-      { id: "walk", label: "Прогулянки й море" },
-      { id: "vibe", label: "Атмосфера та вогники" },
-      { id: "culture", label: "Музеї й цікавинки" }
+      { id: "warm", label: "☕ Погрітися й поїсти" },
+      { id: "walk", label: "🌊 Прогулянки й море" },
+      { id: "vibe", label: "✨ Атмосфера та вогники" },
+      { id: "culture", label: "🏛️ Музеї й цікавинки" }
     ];
 
     const DATE_OPTIONS = [
@@ -229,13 +255,13 @@
     ];
 
     // ==========================================
-    // 2. ЗАВАНТАЖЕННЯ ТА ЛОГІКА ДОДАТКУ
+    // 2. СТАН ТА ОСНОВНА ЛОГІКА ДОДАТКУ
     // ==========================================
     let LOCATIONS = [];
     let selectedCategory = "all";
-    let cart = new Set();
+    let cartIds = [];
     let selectedDateId = "today";
-    let selectedPace = "Тюленячий режим (повільно і з какао)";
+    let selectedPace = "Тюленячий режим (повільно і з кавою)";
 
     function parseCSV(text) {
       const rows = [];
@@ -280,7 +306,9 @@
             duration: (cols[4] || "~1.5 год").trim(),
             note: (cols[5] || "").trim(),
             mapsUrl: (cols[6] || "").trim(),
-            isActive: String(cols[7] || "").trim().toUpperCase() === "TRUE"
+            isActive: String(cols[7] || "").trim().toUpperCase() === "TRUE",
+            lat: parseFloat(cols[8]) || 54.3520,
+            lng: parseFloat(cols[9]) || 18.6466
           }))
           .filter(item => item.isActive && item.title);
 
@@ -290,13 +318,19 @@
         updateBottomBar();
         selectPace(document.querySelector(".active-pace"));
       } catch (err) {
-        console.error("Не вдалося завантажити локації:( ", err);
+        console.error("Не вдалося завантажити локації:", err);
         document.getElementById("locations-list").innerHTML = `
           <div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-700 text-center">
             Не вдалося завантажити список локацій. Перевір посилання <code>SHEET_CSV_URL</code> у налаштуваннях.
           </div>
         `;
       }
+    }
+
+    function getOrderedSelectedLocations() {
+      return cartIds
+        .map(id => LOCATIONS.find(loc => loc.id === id))
+        .filter(Boolean);
     }
 
     function renderCategories() {
@@ -362,7 +396,8 @@
       }
 
       container.innerHTML = filtered.map(loc => {
-        const inCart = cart.has(loc.id);
+        const orderIndex = cartIds.indexOf(loc.id);
+        const inCart = orderIndex !== -1;
         return `
           <article class="bg-white rounded-2xl p-4 border transition-all ${
             inCart ? "border-amber-400 ring-1 ring-amber-400/50 shadow-sm" : "border-stone-200/80 shadow-2xs"
@@ -398,7 +433,7 @@
                     : "bg-stone-900 text-white hover:bg-stone-800"
                 }"
               >
-                ${inCart ? "✓ У кошику" : "+ Додати"}
+                ${inCart ? `✓ Точка #${orderIndex + 1}` : "+ У маршрут"}
               </button>
             </div>
           </article>
@@ -407,45 +442,88 @@
     }
 
     function toggleCart(id) {
-      if (cart.has(id)) {
-        cart.delete(id);
+      const idx = cartIds.indexOf(id);
+      if (idx !== -1) {
+        cartIds.splice(idx, 1);
       } else {
-        cart.add(id);
+        cartIds.push(id);
       }
       updateBottomBar();
       renderLocations();
       renderCartItems();
+      RouteMapModule.render(getOrderedSelectedLocations());
+    }
+
+    function moveItem(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= cartIds.length) return;
+      const temp = cartIds[index];
+      cartIds[index] = cartIds[targetIndex];
+      cartIds[targetIndex] = temp;
+      renderLocations();
+      renderCartItems();
+      RouteMapModule.render(getOrderedSelectedLocations());
+    }
+
+    function handleOptimizeRoute() {
+      const optimized = RouteMapModule.optimizeLocations(getOrderedSelectedLocations());
+      cartIds = optimized.map(item => item.id);
+      renderLocations();
+      renderCartItems();
+      RouteMapModule.render(optimized);
     }
 
     function updateBottomBar() {
-      document.getElementById("cart-badge").textContent = cart.size;
+      document.getElementById("cart-badge").textContent = cartIds.length;
     }
 
     function renderCartItems() {
       const container = document.getElementById("cart-items-container");
-      if (cart.size === 0) {
+      const items = getOrderedSelectedLocations();
+
+      if (items.length === 0) {
         container.innerHTML = `
           <p class="text-xs text-stone-400 italic py-3 text-center bg-stone-50 rounded-xl">
-            Кошик порожній — обери хоча б одне місце зі списку :3
+            Маршрут поки порожній — обери хоча б одне місце зі списку 🙂
           </p>
         `;
         return;
       }
 
-      const selectedItems = LOCATIONS.filter(loc => cart.has(loc.id));
-      container.innerHTML = selectedItems.map(item => `
-        <div class="flex items-center justify-between gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
-          <div class="min-w-0">
-            <p class="text-xs font-semibold text-stone-800 truncate">${item.title}</p>
-            <p class="text-[11px] text-stone-400">${item.district} • ${item.duration}</p>
+      container.innerHTML = items.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full bg-stone-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-stone-800 truncate">${item.title}</p>
+              <p class="text-[11px] text-stone-400">${item.district} • ${item.duration}</p>
+            </div>
           </div>
-          <button 
-            onclick="toggleCart(${item.id})"
-            class="text-xs text-stone-400 hover:text-red-500 px-2 py-1 shrink-0"
-            title="Прибрати"
-          >
-            ✕
-          </button>
+          
+          <div class="flex items-center gap-1 shrink-0">
+            <button 
+              type="button"
+              onclick="moveItem(${idx}, -1)"
+              ${idx === 0 ? "disabled" : ""}
+              class="w-6 h-6 rounded-lg text-xs text-stone-500 hover:bg-stone-200 disabled:opacity-25"
+              title="Вище в маршруті"
+            >↑</button>
+            <button 
+              type="button"
+              onclick="moveItem(${idx}, 1)"
+              ${idx === items.length - 1 ? "disabled" : ""}
+              class="w-6 h-6 rounded-lg text-xs text-stone-500 hover:bg-stone-200 disabled:opacity-25"
+              title="Нижче в маршруті"
+            >↓</button>
+            <button 
+              type="button"
+              onclick="toggleCart(${item.id})"
+              class="w-6 h-6 rounded-lg text-xs text-stone-400 hover:text-red-500 ml-0.5"
+              title="Прибрати"
+            >✕</button>
+          </div>
         </div>
       `).join("");
     }
@@ -466,6 +544,7 @@
       renderCartItems();
       document.getElementById("cart-modal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
+      RouteMapModule.render(getOrderedSelectedLocations());
     }
 
     function closeCart() {
@@ -473,24 +552,24 @@
       document.body.style.overflow = "";
     }
 
-    // Повне очищення кошика та форми після відправки або копіювання
     function resetOrderState() {
-      cart.clear();
+      cartIds = [];
       selectedDateId = "today";
       document.getElementById("order-note").value = "";
       updateBottomBar();
       renderLocations();
       renderCartItems();
       renderDateOptions();
+      RouteMapModule.render([]);
     }
 
     function generateReceiptText() {
-      const selectedItems = LOCATIONS.filter(loc => cart.has(loc.id));
+      const selectedItems = getOrderedSelectedLocations();
       const note = document.getElementById("order-note").value.trim();
       const dateObj = DATE_OPTIONS.find(d => d.id === selectedDateId) || DATE_OPTIONS[0];
 
       let lines = [
-        "🎄 ЗАМОВЛЕННЯ ПОБАЧЕНЬ У ГДАНСЬКУ",
+        "🎄 МАРШРУТ ПОБАЧЕНЬ У ГДАНСЬКУ",
         `📅 Дата: ${dateObj.receiptValue}`,
         "────────────────────"
       ];
@@ -504,10 +583,15 @@
       }
 
       lines.push("────────────────────");
-      lines.push(`Темп: ${selectedPace}`);
+      lines.push(`⚡ Темп: ${selectedPace}`);
+      lines.push("🎁 Бонус: Чай у термосі біля моря + вечір під пледом");
 
       if (note) {
         lines.push(`💬 Коментар: ${note}`);
+      }
+
+      if (selectedItems.length > 0) {
+        lines.push(`\n🗺️ Маршрут на карті:\n${RouteMapModule.buildGoogleMapsRouteUrl(selectedItems)}`);
       }
 
       lines.push("\nДо сплати: 0 zł (оплата обіймами по приїзду)");
@@ -531,7 +615,7 @@
       try {
         await navigator.clipboard.writeText(text);
         const originalText = btn.textContent;
-        btn.textContent = "✓ Чек скопійовано! А кошик - очищено";
+        btn.textContent = "✓ Маршрут і чек скопійовано!";
         btn.classList.add("border-emerald-500", "text-emerald-700", "bg-emerald-50");
         
         resetOrderState();
