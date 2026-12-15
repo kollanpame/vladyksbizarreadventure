@@ -1,0 +1,48 @@
+/* festive-theme.css — різдвяний червоний фон та легкий снігопад */
+
+body.festive-bg {
+  background: radial-gradient(circle at top, #991b1b 0%, #7f1d1d 55%, #5c1010 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Шапка та нижня панель адаптовані під червоний фон */
+header.festive-header {
+  background-color: rgba(127, 29, 29, 0.85);
+  border-bottom-color: rgba(254, 202, 202, 0.2);
+}
+
+#bottom-bar.festive-bottom-bar {
+  background: linear-gradient(to top, rgba(92, 16, 16, 0.96) 35%, rgba(92, 16, 16, 0) 100%);
+}
+
+/* Контейнер для сніжинок поверх екрану, але прозорий для кліків */
+#snow-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -15px;
+  color: rgba(255, 255, 255, 0.82);
+  user-select: none;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10px) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-12px) rotate(360deg);
+  }
+}
