@@ -623,12 +623,13 @@
       const fullRoute = getFullRoute();
       const note = document.getElementById("order-note").value.trim();
       const dateObj = DATE_OPTIONS.find(d => d.id === selectedDateId) || DATE_OPTIONS[0];
+      const divider = "✳︎ ✳︎ ✳︎";
 
       let lines = [
-        "🎄 План побачень для Полінки і Владика",
-        `📅 Дата: ${dateObj.receiptValue}`,
-        ...(start ? [`🏠 Старт: ${start.title} (${start.district})`] : []),
-        "────────────────────"
+        "✦ План побачень для Полінки і Владика",
+        `◷ Дата: ${dateObj.receiptValue}`,
+        ...(start ? [`⌂ Старт: ${start.title} (${start.district})`] : []),
+        divider
       ];
 
       if (selectedItems.length === 0) {
@@ -637,12 +638,12 @@
         selectedItems.forEach((item, index) => {
           lines.push(`${index + 1}. ${item.title} (${item.district})`);
           if (item.mapsUrl) {
-            lines.push(`  📍 ${item.mapsUrl}`);
+            lines.push(` 📍 ${item.mapsUrl}`);
           }
         });
       }
 
-      lines.push("────────────────────");
+      lines.push(divider);
       lines.push(`Темп: ${selectedPace}`);
       lines.push("Бонус: багато обіймашок!!");
 
@@ -651,10 +652,10 @@
       }
 
       if (fullRoute.length > 0) {
-        lines.push(`\n🗺️ Весь маршрут одразу:\n${RouteMapModule.buildGoogleMapsRouteUrl(fullRoute)}`);
+        lines.push(`\n⤳ Весь маршрут одразу:\n${RouteMapModule.buildGoogleMapsRouteUrl(fullRoute)}`);
       }
 
-      lines.push("\nДо сплати: 0 zł / натурою 😽");
+      lines.push("\nДо сплати: 0 zł / натурою (˶ᵔ ᵕ ᵔ˶)");
       return lines.join("\n");
     }
 
