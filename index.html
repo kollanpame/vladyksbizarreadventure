@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Меню ґданських вражень для Владика</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #faf8f5;
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- Шапка сервісу -->
+  <header class="sticky top-0 z-20 bg-[#faf8f5]/90 backdrop-blur-md border-b border-stone-200/80 px-4 py-3.5">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg">🎄</span>
+          <h1 class="font-bold text-base tracking-tight text-stone-900">Меню ґданських вражень</h1>
+        </div>
+        <p class="text-xs text-stone-500 mt-0.5">Спецдоставка • 23–31 грудня • 0 zł</p>
+      </div>
+      <span class="text-xs font-medium bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200/70">
+        Для Владика ✨
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4">
+    
+    <!-- Вітальний банер -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/70 mb-5">
+      <p class="text-sm text-stone-700 leading-relaxed">
+        Привіт! Я зібрала список класних місць у Гданську — без жорсткого розкладу. Накидай у кошик усе, на що є настрій, а я організую маршрут.
+      </p>
+    </section>
+
+    <!-- Фільтри за вайбом -->
+    <section class="mb-5">
+      <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Список локацій -->
+    <section id="locations-list" class="space-y-3.5">
+      <div class="text-center py-10 text-xs text-stone-400">Завантажуємо меню вражень...</div>
+    </section>
+
+  </main>
+
+  <!-- Плаваюча панель кошика внизу екрана -->
+  <div id="bottom-bar" class="fixed bottom-0 inset-x-0 z-30 p-4 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5] to-transparent pointer-events-none">
+    <div class="max-w-md mx-auto pointer-events-auto">
+      <button 
+        onclick="openCart()"
+        id="open-cart-btn"
+        class="w-full bg-stone-900 hover:bg-stone-800 active:scale-[0.99] transition-all text-white rounded-2xl px-5 py-4 shadow-lg flex items-center justify-between font-medium"
+      >
+        <div class="flex items-center gap-3">
+          <span id="cart-badge" class="bg-amber-400 text-stone-950 font-bold text-xs w-6 h-6 rounded-full flex items-center justify-center">
+            0
+          </span>
+          <span class="text-sm">Переглянути замовлення</span>
+        </div>
+        <span class="text-sm text-stone-300">Оформити →</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Модальне вікно кошика та оформлення -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCart()" class="absolute inset-0 bg-stone-950/50 backdrop-blur-xs transition-opacity"></div>
+    
+    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl max-h-[90vh] flex flex-col shadow-2xl">
+      
+      <div class="px-5 pt-3 pb-4 border-b border-stone-100">
+        <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-stone-900">Твоє замовлення побачень</h2>
+          <button onclick="closeCart()" class="text-stone-400 hover:text-stone-700 p-1 text-xl leading-none">&times;</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Вибрані локації</h3>
+          <div id="cart-items-container" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 flex items-start gap-3">
+          <span class="text-xl">🎁</span>
+          <div>
+            <p class="text-xs font-semibold text-amber-950">Бонус від шеф-кухарки (автоматично)</p>
+            <p class="text-xs text-amber-800 mt-0.5">Гарячий чай у термосі біля моря + вечір під пледом без будильників</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+            Який темп беремо?
+          </label>
+          <div class="grid grid-cols-2 gap-2" id="pace-selector">
+            <button type="button" data-pace="Тюленячий режим (повільно і з кавою)" onclick="selectPace(this)" class="pace-btn active-pace text-left p-3 rounded-xl border text-xs font-medium transition-all">
+              Тюленячий режим<br><span class="text-[11px] font-normal opacity-75">Максимум 1-2 місця в день</span>
+            </button>
+            <button type="button" data-pace="Дослідники (гуляємо багато)" onclick="selectPace(this)" class="pace-btn text-left p-3 rounded-xl border text-xs font-medium transition-all">
+              Дослідники<br><span class="text-[11px] font-normal opacity-75">Хочеться побачити побільше</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="order-note" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">
+            Побажання до замовлення (необов'язково)
+          </label>
+          <textarea 
+            id="order-note" 
+            rows="2" 
+            placeholder="від хумуса - до китайського пропагандистського балету:*"
+            class="w-full rounded-xl border border-stone-200 p-3 text-sm focus:outline-none focus:border-stone-900 resize-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-stone-100 bg-stone-50/70 space-y-2.5">
+        <button 
+          onclick="sendToTelegram()"
+          class="w-full bg-[#24A1DE] hover:bg-[#2090c7] active:scale-[0.99] transition-all text-white font-semibold text-sm py-3.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2"
+        >
+          <span>Відправити замовлення в Telegram</span>
+        </button>
+        <button 
+          onclick="copyReceipt()"
+          id="copy-btn"
+          class="w-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium text-xs py-2.5 px-4 rounded-xl transition-all"
+        >
+          Просто скопіювати чек у буфер обміну
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. НАЛАШТУВАННЯ (ВСТАВ СВОЇ ДАНІ ТУТ)
+    // ==========================================
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSa6uXGHmhA4ZZP0ZhS20PLCSuQq86_OzSkH5LJf1N45S5n5clBoXlTbq-lWg5Lf3tR4kfCXcYKSqPM/pub?gid=825991580&single=true&output=csv";
+    const YOUR_TELEGRAM_USERNAME = "gossamery30"; // Твій нік без @ (наприклад: "polina_k")
+
+    const CATEGORIES = [
+      { id: "all", label: "Усе меню" },
+      { id: "warm", label: "Погрітися й поїсти" },
+      { id: "walk", label: "Прогулянки й море" },
+      { id: "vibe", label: "Атмосфера та вогники" },
+      { id: "culture", label: "Музеї й цікавинки" }
+    ];
+
+    // ==========================================
+    // 2. ЗАВАНТАЖЕННЯ ТА ЛОГІКА ДОДАТКУ
+    // ==========================================
+    let LOCATIONS = [];
+    let selectedCategory = "all";
+    let cart = new Set();
+    let selectedPace = "Тюленячий режим (повільно і з чаєм)";
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cell); cell = ""; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(cell);
+            if (row.some(c => c.trim() !== "")) rows.push(row);
+            row = []; cell = "";
+          } else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    async function initApp() {
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        if (!res.ok) throw new Error("HTTP error " + res.status);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText).slice(1);
+
+        LOCATIONS = rows
+          .map(cols => ({
+            id: Number(cols[0]),
+            title: (cols[1] || "").trim(),
+            category: (cols[2] || "vibe").trim(),
+            district: (cols[3] || "Gdańsk").trim(),
+            duration: (cols[4] || "~1.5 год").trim(),
+            note: (cols[5] || "").trim(),
+            mapsUrl: (cols[6] || "").trim(),
+            isActive: String(cols[7] || "").trim().toUpperCase() === "TRUE"
+          }))
+          .filter(item => item.isActive && item.title);
+
+        renderCategories();
+        renderLocations();
+        updateBottomBar();
+        selectPace(document.querySelector(".active-pace"));
+      } catch (err) {
+        console.error("Не вдалося завантажити локації:( ", err);
+        document.getElementById("locations-list").innerHTML = `
+          <div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-700 text-center">
+            Не вдалося завантажити список локацій. Перевір посилання <code>SHEET_CSV_URL</code> у налаштуваннях.
+          </div>
+        `;
+      }
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-filters");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.id === selectedCategory;
+        return `
+          <button 
+            onclick="setCategory('${cat.id}')"
+            class="whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-medium transition-all border ${
+              isActive 
+                ? "bg-stone-900 text-white border-stone-900 shadow-xs" 
+                : "bg-white text-stone-600 border-stone-200 hover:border-stone-300"
+            }"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setCategory(catId) {
+      selectedCategory = catId;
+      renderCategories();
+      renderLocations();
+    }
+
+    function renderLocations() {
+      const container = document.getElementById("locations-list");
+      const filtered = selectedCategory === "all" 
+        ? LOCATIONS 
+        : LOCATIONS.filter(item => item.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center py-8 text-xs text-stone-400">У цій категорії поки що порожньо.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(loc => {
+        const inCart = cart.has(loc.id);
+        return `
+          <article class="bg-white rounded-2xl p-4 border transition-all ${
+            inCart ? "border-amber-400 ring-1 ring-amber-400/50 shadow-sm" : "border-stone-200/80 shadow-2xs"
+          }">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] text-stone-400 font-medium mb-1">
+                  <span>📍 ${loc.district}</span>
+                  <span>•</span>
+                  <span>⏱ ${loc.duration}</span>
+                </div>
+                <h2 class="font-semibold text-stone-900 text-[15px] leading-snug">${loc.title}</h2>
+              </div>
+            </div>
+            
+            <p class="text-xs text-stone-600 mt-2 leading-relaxed">${loc.note}</p>
+            
+            <div class="mt-3.5 pt-3 border-t border-stone-100 flex items-center justify-between">
+              <a 
+                href="${loc.mapsUrl}" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="text-xs text-stone-400 hover:text-stone-700 underline underline-offset-2"
+              >
+                Глянути на карті ↗
+              </a>
+
+              <button 
+                onclick="toggleCart(${loc.id})"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95 ${
+                  inCart 
+                    ? "bg-amber-100 text-amber-900 border border-amber-300" 
+                    : "bg-stone-900 text-white hover:bg-stone-800"
+                }"
+              >
+                ${inCart ? "✓ У кошику" : "+ Додати"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleCart(id) {
+      if (cart.has(id)) {
+        cart.delete(id);
+      } else {
+        cart.add(id);
+      }
+      updateBottomBar();
+      renderLocations();
+      renderCartItems();
+    }
+
+    function updateBottomBar() {
+      document.getElementById("cart-badge").textContent = cart.size;
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById("cart-items-container");
+      if (cart.size === 0) {
+        container.innerHTML = `
+          <p class="text-xs text-stone-400 italic py-3 text-center bg-stone-50 rounded-xl">
+            Кошик порожній — обери хоча б одне місце зі списку!
+          </p>
+        `;
+        return;
+      }
+
+      const selectedItems = LOCATIONS.filter(loc => cart.has(loc.id));
+      container.innerHTML = selectedItems.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-stone-800 truncate">${item.title}</p>
+            <p class="text-[11px] text-stone-400">${item.district} • ${item.duration}</p>
+          </div>
+          <button 
+            onclick="toggleCart(${item.id})"
+            class="text-xs text-stone-400 hover:text-red-500 px-2 py-1 shrink-0"
+            title="Прибрати"
+          >
+            ✕
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function selectPace(btn) {
+      if (!btn) return;
+      document.querySelectorAll(".pace-btn").forEach(el => {
+        el.classList.remove("border-stone-900", "bg-stone-900", "text-white");
+        el.classList.add("border-stone-200", "bg-white", "text-stone-700");
+      });
+      btn.classList.remove("border-stone-200", "bg-white", "text-stone-700");
+      btn.classList.add("border-stone-900", "bg-stone-900", "text-white");
+      selectedPace = btn.dataset.pace;
+    }
+
+    function openCart() {
+      renderCartItems();
+      document.getElementById("cart-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCart() {
+      document.getElementById("cart-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function generateReceiptText() {
+      const selectedItems = LOCATIONS.filter(loc => cart.has(loc.id));
+      const note = document.getElementById("order-note").value.trim();
+
+      let lines = [
+        "ЗАМОВЛЕННЯ ПОБАЧЕНЬ У ҐДАНСЬКУ",
+        "────────────────────"
+      ];
+
+      if (selectedItems.length === 0) {
+        lines.push("• Поки що без конкретних точок — покладаюся на твій вибір!");
+      } else {
+        selectedItems.forEach((item, index) => {
+          lines.push(`${index + 1}. ${item.title} (${item.district})`);
+        });
+      }
+
+      lines.push("────────────────────");
+      lines.push(`Темп: ${selectedPace}`);
+      lines.push("Бонус: чай у термосі біля моря + вечір під ковдрою");
+
+      if (note) {
+        lines.push(`Коментар: ${note}`);
+      }
+
+      lines.push("\nДо сплати: обіймашки по приїзду)");
+      return lines.join("\n");
+    }
+
+    function sendToTelegram() {
+      const text = encodeURIComponent(generateReceiptText());
+      const url = YOUR_TELEGRAM_USERNAME 
+        ? `https://t.me/${YOUR_TELEGRAM_USERNAME}?text=${text}`
+        : `https://t.me/share/url?url=${encodeURIComponent(" ")}&text=${text}`;
+      window.open(url, "_blank");
+    }
+
+    async function copyReceipt() {
+      const text = generateReceiptText();
+      const btn = document.getElementById("copy-btn");
+      try {
+        await navigator.clipboard.writeText(text);
+        const originalText = btn.textContent;
+        btn.textContent = "✓ Чек скопійовано! Можна вставляти в чат";
+        btn.classList.add("border-emerald-500", "text-emerald-700", "bg-emerald-50");
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.classList.remove("border-emerald-500", "text-emerald-700", "bg-emerald-50");
+        }, 2500);
+      } catch (err) {
+        alert("Не вдалося скопіювати автоматично. Ось текст чеку:\n\n" + text);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
+
