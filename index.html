@@ -125,6 +125,14 @@
           <div id="date-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
+        <!-- Вибір стартової точки -->
+            <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+                Звідки стартуємо?
+            </label>
+            <div id="start-point-selector" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
         <!-- Контейнер для інтерактивної мапи з route-map.js -->
         <div id="route-map-section" class="hidden">
           <div class="flex items-center justify-between mb-2">
@@ -222,6 +230,7 @@
 
   <!-- Підключаємо окремий модуль мапи маршруту -->
   <script src="./route-map.js"></script>
+  <script src="./home-points.js"></script>
 
   <script>
     // ==========================================
@@ -233,6 +242,7 @@
     const CATEGORIES = [
       { id: "all", label: "Усе меню" },
       { id: "warm", label: "Погрітися й поїсти" },
+      { id: "home", label: "Наші оселі" },
       { id: "walk", label: "Прогулянки й море" },
       { id: "vibe", label: "Атмосфера та вогники" },
       { id: "culture", label: "Музеї й цікавинки" }
@@ -327,10 +337,12 @@
       }
     }
 
-    function getOrderedSelectedLocations() {
-      return cartIds
-        .map(id => LOCATIONS.find(loc => loc.id === id))
-        .filter(Boolean);
+    function getOrderedWaypoints() {
+    return cartIds.map(id => LOCATIONS.find(loc => loc.id === id)).filter(Boolean);
+    }
+
+    function getFullRoute() {
+    return HomePointsModule.buildFullRoute(getOrderedWaypoints());
     }
 
     function renderCategories() {
@@ -451,7 +463,7 @@
       updateBottomBar();
       renderLocations();
       renderCartItems();
-      RouteMapModule.render(getOrderedSelectedLocations());
+      RouteMapModule.render(getFullRoute());
     }
 
     function moveItem(index, direction) {
@@ -462,11 +474,11 @@
       cartIds[targetIndex] = temp;
       renderLocations();
       renderCartItems();
-      RouteMapModule.render(getOrderedSelectedLocations());
+      RouteMapModule.render(getFullRoute());
     }
 
     function handleOptimizeRoute() {
-      const optimized = RouteMapModule.optimizeLocations(getOrderedSelectedLocations());
+      const optimized = RouteMapModule.optimizeLocations(getFullRoute());
       cartIds = optimized.map(item => item.id);
       renderLocations();
       renderCartItems();
@@ -479,7 +491,7 @@
 
     function renderCartItems() {
       const container = document.getElementById("cart-items-container");
-      const items = getOrderedSelectedLocations();
+      const items = getFullRoute();
 
       if (items.length === 0) {
         container.innerHTML = `
@@ -544,7 +556,7 @@
       renderCartItems();
       document.getElementById("cart-modal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
-      RouteMapModule.render(getOrderedSelectedLocations());
+      RouteMapModule.render(getFullRoute());
     }
 
     function closeCart() {
@@ -564,7 +576,7 @@
     }
 
     function generateReceiptText() {
-      const selectedItems = getOrderedSelectedLocations();
+      const selectedItems = getFullRoute();
       const note = document.getElementById("order-note").value.trim();
       const dateObj = DATE_OPTIONS.find(d => d.id === selectedDateId) || DATE_OPTIONS[0];
 
@@ -601,7 +613,7 @@
         });
       }
 
-      lines.push("\nДо сплати: 0 zł / натурою");
+      lines.push("\nДо сплати: 0 zł / натурою 😽");
       return lines.join("\n");
     }
 
