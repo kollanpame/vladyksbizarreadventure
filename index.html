@@ -227,15 +227,15 @@
     // ==========================================
     // 1. НАЛАШТУВАННЯ (ВСТАВ СВОЇ ДАНІ ТУТ)
     // ==========================================
-    const SHEET_CSV_URL = "ВСТАВ_СЮДИ_ПОСИЛАННЯ_НА_ОПУБЛІКОВАНИЙ_CSV";
-    const YOUR_TELEGRAM_USERNAME = ""; // Твій нік без @ (наприклад: "polina_k")
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSa6uXGHmhA4ZZP0ZhS20PLCSuQq86_OzSkH5LJf1N45S5n5clBoXlTbq-lWg5Lf3tR4kfCXcYKSqPM/pub?gid=825991580&single=true&output=csv";
+    const YOUR_TELEGRAM_USERNAME = "gossamery30"; // Твій нік без @ (наприклад: "polina_k")
 
     const CATEGORIES = [
       { id: "all", label: "Усе меню" },
-      { id: "warm", label: "☕ Погрітися й поїсти" },
-      { id: "walk", label: "🌊 Прогулянки й море" },
-      { id: "vibe", label: "✨ Атмосфера та вогники" },
-      { id: "culture", label: "🏛️ Музеї й цікавинки" }
+      { id: "warm", label: "Погрітися й поїсти" },
+      { id: "walk", label: "Прогулянки й море" },
+      { id: "vibe", label: "Атмосфера та вогники" },
+      { id: "culture", label: "Музеї й цікавинки" }
     ];
 
     const DATE_OPTIONS = [
@@ -261,7 +261,7 @@
     let selectedCategory = "all";
     let cartIds = [];
     let selectedDateId = "today";
-    let selectedPace = "Тюленячий режим (повільно і з кавою)";
+    let selectedPace = "Тюленячий режим (повільно і з какао)";
 
     function parseCSV(text) {
       const rows = [];
@@ -391,7 +391,7 @@
         : LOCATIONS.filter(item => item.category === selectedCategory);
 
       if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-center py-8 text-xs text-stone-400">У цій категорії поки що порожньо.</p>`;
+        container.innerHTML = `<p class="text-center py-8 text-xs text-stone-400">У цій категорії поки що порожньо :( </p>`;
         return;
       }
 
@@ -484,7 +484,7 @@
       if (items.length === 0) {
         container.innerHTML = `
           <p class="text-xs text-stone-400 italic py-3 text-center bg-stone-50 rounded-xl">
-            Маршрут поки порожній — обери хоча б одне місце зі списку 🙂
+            Маршрут поки порожній — обери бодай одне місце зі списку!
           </p>
         `;
         return;
@@ -569,7 +569,7 @@
       const dateObj = DATE_OPTIONS.find(d => d.id === selectedDateId) || DATE_OPTIONS[0];
 
       let lines = [
-        "🎄 МАРШРУТ ПОБАЧЕНЬ У ГДАНСЬКУ",
+        "🎄 План побачень для Полінки і Владика",
         `📅 Дата: ${dateObj.receiptValue}`,
         "────────────────────"
       ];
@@ -583,18 +583,18 @@
       }
 
       lines.push("────────────────────");
-      lines.push(`⚡ Темп: ${selectedPace}`);
-      lines.push("🎁 Бонус: Чай у термосі біля моря + вечір під пледом");
+      lines.push(`Темп: ${selectedPace}`);
+      lines.push("Бонус: багато обіймашок!!");
 
       if (note) {
-        lines.push(`💬 Коментар: ${note}`);
+        lines.push(`Коментар: ${note}`);
       }
 
       if (selectedItems.length > 0) {
-        lines.push(`\n🗺️ Маршрут на карті:\n${RouteMapModule.buildGoogleMapsRouteUrl(selectedItems)}`);
+        lines.push(`\nМаршрут на карті:\n${RouteMapModule.buildGoogleMapsRouteUrl(selectedItems)}`);
       }
 
-      lines.push("\nДо сплати: 0 zł (оплата обіймами по приїзду)");
+      lines.push("\nДо сплати: 0 zł / натурою");
       return lines.join("\n");
     }
 
