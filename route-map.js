@@ -45,21 +45,22 @@ const RouteMapModule = (() => {
 
   // Витягуємо читабельну назву місця з оригінального посилання Google Maps або беремо title + district
   function getPlaceQueryForMaps(item) {
-    if (item.mapsUrl) {
-      const match = item.mapsUrl.match(/\/maps\/place\/([^\/]+)/);
-      if (match && match[1]) {
-        try {
-          const decoded = decodeURIComponent(match[1].replace(/\+/g, " ")).trim();
-          if (decoded) {
-            return `${decoded}, ${item.district || "Gdańsk"}`;
-          }
-        } catch (e) {
-          // Якщо декодування не вдалося — використовуємо fallback нижче
+  if (item.mapsUrl) {
+    const match = item.mapsUrl.match(/\/maps\/place\/([^\/]+)/);
+    if (match && match[1]) {
+      try {
+        const decoded = decodeURIComponent(match[1].replace(/\+/g, " ")).trim();
+        if (decoded) {
+          return `${decoded}, ${item.district || "Gdańsk"}`;
         }
-      }
+      } catch (e) {}
     }
-    return `${item.title}, ${item.district || "Gdańsk"}`;
   }
+  if (item.category === "home" && !item.mapsUrl) {
+    return `${item.lat},${item.lng}`;
+  }
+  return `${item.title}, ${item.district || "Gdańsk"}`;
+}
 
   // Генерація посилання на багатоточковий маршрут у Google Maps із назвами місць
   function buildGoogleMapsRouteUrl(items) {
