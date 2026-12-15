@@ -32,12 +32,12 @@
       <div>
         <div class="flex items-center gap-1.5">
           <span class="text-lg">🎄</span>
-          <h1 class="font-bold text-base tracking-tight text-stone-900">Меню ґданських вражень</h1>
+          <h1 class="font-bold text-base tracking-tight text-stone-900">Gdańsk Date Delivery</h1>
         </div>
-        <p class="text-xs text-stone-500 mt-0.5">Спецдоставка • 23–31 грудня • 0 zł</p>
+        <p class="text-xs text-stone-500 mt-0.5">Спецдоставка • 23.12 – 03.01 • 0 zł</p>
       </div>
       <span class="text-xs font-medium bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200/70">
-        Для Владика ✨
+        для Владика ✨
       </span>
     </div>
   </header>
@@ -47,7 +47,7 @@
     <!-- Вітальний банер -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/70 mb-5">
       <p class="text-sm text-stone-700 leading-relaxed">
-        Привіт! Я зібрала список класних місць у Гданську — без жорсткого розкладу. Накидай у кошик усе, на що є настрій, а я організую маршрут.
+        Привіт! Я зібрала список класних місць у Гданську — без жорсткого розкладу. Накидай у кошик усе, на що є настрій, обери день, а я організую маршрут.
       </p>
     </section>
 
@@ -92,16 +92,34 @@
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-stone-900">Твоє замовлення побачень</h2>
-          <button onclick="closeCart()" class="text-stone-400 hover:text-stone-700 p-1 text-xl leading-none">&times;</button>
+          <div class="flex items-center gap-3">
+            <button onclick="resetOrderState()" class="text-xs text-stone-400 hover:text-red-500 transition-colors">
+              Очистити
+            </button>
+            <button onclick="closeCart()" class="text-stone-400 hover:text-stone-700 p-1 text-xl leading-none">&times;</button>
+          </div>
         </div>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        
+        <!-- Вибір дати -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+            На коли плануємо?
+          </label>
+          <div id="date-selector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Чипси дат рендеряться через JS -->
+          </div>
+        </div>
+
+        <!-- Вибрані локації -->
         <div>
           <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Вибрані локації</h3>
           <div id="cart-items-container" class="space-y-2.5"></div>
         </div>
 
+        <!-- Комплімент від закладу -->
         <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 flex items-start gap-3">
           <span class="text-xl">🎁</span>
           <div>
@@ -110,20 +128,22 @@
           </div>
         </div>
 
+        <!-- Вибір темпу -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
             Який темп беремо?
           </label>
           <div class="grid grid-cols-2 gap-2" id="pace-selector">
             <button type="button" data-pace="Тюленячий режим (повільно і з кавою)" onclick="selectPace(this)" class="pace-btn active-pace text-left p-3 rounded-xl border text-xs font-medium transition-all">
-              Тюленячий режим<br><span class="text-[11px] font-normal opacity-75">Максимум 1-2 місця в день</span>
+              🦭 Тюленячий режим<br><span class="text-[11px] font-normal opacity-75">Максимум 1-2 місця в день</span>
             </button>
             <button type="button" data-pace="Дослідники (гуляємо багато)" onclick="selectPace(this)" class="pace-btn text-left p-3 rounded-xl border text-xs font-medium transition-all">
-              Дослідники<br><span class="text-[11px] font-normal opacity-75">Хочеться побачити побільше</span>
+              🧭 Дослідники<br><span class="text-[11px] font-normal opacity-75">Хочеться побачити побільше</span>
             </button>
           </div>
         </div>
 
+        <!-- Побажання / коментар -->
         <div>
           <label for="order-note" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">
             Побажання до замовлення (необов'язково)
@@ -131,7 +151,7 @@
           <textarea 
             id="order-note" 
             rows="2" 
-            placeholder="від хумуса - до китайського пропагандистського балету:*"
+            placeholder="Наприклад: хочу обов'язково спробувати місцеві вафлі або виспатися 24-го..."
             class="w-full rounded-xl border border-stone-200 p-3 text-sm focus:outline-none focus:border-stone-900 resize-none"
           ></textarea>
         </div>
@@ -171,13 +191,30 @@
       { id: "culture", label: "Музеї й цікавинки" }
     ];
 
+    const DATE_OPTIONS = [
+      { id: "today", label: "Сьогодні", sub: "найближчим часом", receiptValue: "Сьогодні" },
+      { id: "23.12", label: "23.12", sub: "ср • приїзд", receiptValue: "23 грудня (ср)" },
+      { id: "24.12", label: "24.12", sub: "чт • Святвечір", receiptValue: "24 грудня (чт, Святвечір)" },
+      { id: "25.12", label: "25.12", sub: "пт • Різдво", receiptValue: "25 грудня (пт, Різдво)" },
+      { id: "26.12", label: "26.12", sub: "сб • вихідний", receiptValue: "26 грудня (сб)" },
+      { id: "27.12", label: "27.12", sub: "нд", receiptValue: "27 грудня (нд)" },
+      { id: "28.12", label: "28.12", sub: "пн", receiptValue: "28 грудня (пн)" },
+      { id: "29.12", label: "29.12", sub: "вт", receiptValue: "29 грудня (вт)" },
+      { id: "30.12", label: "30.12", sub: "ср", receiptValue: "30 грудня (ср)" },
+      { id: "31.12", label: "31.12", sub: "чт • Новий рік", receiptValue: "31 грудня (чт, Новий рік)" },
+      { id: "01.01", label: "01.01", sub: "пт", receiptValue: "1 січня (пт)" },
+      { id: "02.01", label: "02.01", sub: "сб", receiptValue: "2 січня (сб)" },
+      { id: "03.01", label: "03.01", sub: "нд", receiptValue: "3 січня (нд)" }
+    ];
+
     // ==========================================
     // 2. ЗАВАНТАЖЕННЯ ТА ЛОГІКА ДОДАТКУ
     // ==========================================
     let LOCATIONS = [];
     let selectedCategory = "all";
     let cart = new Set();
-    let selectedPace = "Тюленячий режим (повільно і з чаєм)";
+    let selectedDateId = "today";
+    let selectedPace = "Тюленячий режим (повільно і з какао)";
 
     function parseCSV(text) {
       const rows = [];
@@ -227,6 +264,7 @@
           .filter(item => item.isActive && item.title);
 
         renderCategories();
+        renderDateOptions();
         renderLocations();
         updateBottomBar();
         selectPace(document.querySelector(".active-pace"));
@@ -257,6 +295,32 @@
           </button>
         `;
       }).join("");
+    }
+
+    function renderDateOptions() {
+      const container = document.getElementById("date-selector");
+      container.innerHTML = DATE_OPTIONS.map(d => {
+        const isSelected = d.id === selectedDateId;
+        return `
+          <button
+            type="button"
+            onclick="selectDate('${d.id}')"
+            class="shrink-0 text-left px-3 py-2 rounded-xl border transition-all ${
+              isSelected
+                ? "bg-stone-900 text-white border-stone-900 shadow-xs"
+                : "bg-white text-stone-700 border-stone-200 hover:border-stone-300"
+            }"
+          >
+            <div class="text-xs font-bold leading-tight">${d.label}</div>
+            <div class="text-[10px] mt-0.5 ${isSelected ? "text-stone-300" : "text-stone-400"}">${d.sub}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectDate(dateId) {
+      selectedDateId = dateId;
+      renderDateOptions();
     }
 
     function setCategory(catId) {
@@ -341,7 +405,7 @@
       if (cart.size === 0) {
         container.innerHTML = `
           <p class="text-xs text-stone-400 italic py-3 text-center bg-stone-50 rounded-xl">
-            Кошик порожній — обери хоча б одне місце зі списку!
+            Кошик порожній — обери хоча б одне місце зі списку :3
           </p>
         `;
         return;
@@ -377,6 +441,7 @@
     }
 
     function openCart() {
+      renderDateOptions();
       renderCartItems();
       document.getElementById("cart-modal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -387,12 +452,25 @@
       document.body.style.overflow = "";
     }
 
+    // Повне очищення кошика та форми після відправки або копіювання
+    function resetOrderState() {
+      cart.clear();
+      selectedDateId = "today";
+      document.getElementById("order-note").value = "";
+      updateBottomBar();
+      renderLocations();
+      renderCartItems();
+      renderDateOptions();
+    }
+
     function generateReceiptText() {
       const selectedItems = LOCATIONS.filter(loc => cart.has(loc.id));
       const note = document.getElementById("order-note").value.trim();
+      const dateObj = DATE_OPTIONS.find(d => d.id === selectedDateId) || DATE_OPTIONS[0];
 
       let lines = [
-        "ЗАМОВЛЕННЯ ПОБАЧЕНЬ У ҐДАНСЬКУ",
+        "🎄 ЗАМОВЛЕННЯ ПОБАЧЕНЬ У ГДАНСЬКУ",
+        `📅 Дата: ${dateObj.receiptValue}`,
         "────────────────────"
       ];
 
@@ -406,13 +484,12 @@
 
       lines.push("────────────────────");
       lines.push(`Темп: ${selectedPace}`);
-      lines.push("Бонус: чай у термосі біля моря + вечір під ковдрою");
 
       if (note) {
-        lines.push(`Коментар: ${note}`);
+        lines.push(`💬 Коментар: ${note}`);
       }
 
-      lines.push("\nДо сплати: обіймашки по приїзду)");
+      lines.push("\nДо сплати: 0 zł (оплата обіймами по приїзду)");
       return lines.join("\n");
     }
 
@@ -421,7 +498,10 @@
       const url = YOUR_TELEGRAM_USERNAME 
         ? `https://t.me/${YOUR_TELEGRAM_USERNAME}?text=${text}`
         : `https://t.me/share/url?url=${encodeURIComponent(" ")}&text=${text}`;
+      
       window.open(url, "_blank");
+      resetOrderState();
+      closeCart();
     }
 
     async function copyReceipt() {
@@ -430,12 +510,16 @@
       try {
         await navigator.clipboard.writeText(text);
         const originalText = btn.textContent;
-        btn.textContent = "✓ Чек скопійовано! Можна вставляти в чат";
+        btn.textContent = "✓ Чек скопійовано! А кошик - очищено";
         btn.classList.add("border-emerald-500", "text-emerald-700", "bg-emerald-50");
+        
+        resetOrderState();
+
         setTimeout(() => {
           btn.textContent = originalText;
           btn.classList.remove("border-emerald-500", "text-emerald-700", "bg-emerald-50");
-        }, 2500);
+          closeCart();
+        }, 1200);
       } catch (err) {
         alert("Не вдалося скопіювати автоматично. Ось текст чеку:\n\n" + text);
       }
@@ -445,4 +529,3 @@
   </script>
 </body>
 </html>
-
