@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Меню ґданських вражень для Владика</title>
+  <title>Gdańsk Date Delivery — Меню вражень для Владика</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Leaflet CSS та JS для мапи -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,6 +26,22 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1c1917;
+      color: #fbbf24;
+      border: 2.5px solid #ffffff;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
     }
   </style>
 </head>
