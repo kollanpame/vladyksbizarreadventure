@@ -126,12 +126,12 @@
         </div>
 
         <!-- Вибір стартової точки -->
-            <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
-                Звідки стартуємо?
-            </label>
-            <div id="start-point-selector" class="grid grid-cols-2 gap-2"></div>
-            </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+            Звідки стартуємо?
+          </label>
+          <div id="start-point-selector" class="grid grid-cols-2 gap-2"></div>
+        </div>
 
         <!-- Контейнер для інтерактивної мапи з route-map.js -->
         <div id="route-map-section" class="hidden">
@@ -249,19 +249,19 @@
     ];
 
     const DATE_OPTIONS = [
-      { id: "today", label: "Сьогодні", sub: "найближчим часом", receiptValue: "Сьогодні" },
-      { id: "23.12", label: "23.12", sub: "ср • приїзд", receiptValue: "23 грудня (ср)" },
-      { id: "24.12", label: "24.12", sub: "чт • Святвечір", receiptValue: "24 грудня (чт, Святвечір)" },
-      { id: "25.12", label: "25.12", sub: "пт • Різдво", receiptValue: "25 грудня (пт, Різдво)" },
-      { id: "26.12", label: "26.12", sub: "сб • вихідний", receiptValue: "26 грудня (сб)" },
-      { id: "27.12", label: "27.12", sub: "нд", receiptValue: "27 грудня (нд)" },
-      { id: "28.12", label: "28.12", sub: "пн", receiptValue: "28 грудня (пн)" },
-      { id: "29.12", label: "29.12", sub: "вт", receiptValue: "29 грудня (вт)" },
-      { id: "30.12", label: "30.12", sub: "ср", receiptValue: "30 грудня (ср)" },
-      { id: "31.12", label: "31.12", sub: "чт • Новий рік", receiptValue: "31 грудня (чт, Новий рік)" },
-      { id: "01.01", label: "01.01", sub: "пт", receiptValue: "1 січня (пт)" },
-      { id: "02.01", label: "02.01", sub: "сб", receiptValue: "2 січня (сб)" },
-      { id: "03.01", label: "03.01", sub: "нд", receiptValue: "3 січня (нд)" }
+      { id: "today", label: "Сьогодні", sub: "найближчим часом", receiptValue: "Сьогодні", defaultHomeIndex: 0 },
+      { id: "23.12", label: "23.12", sub: "ср • приїзд", receiptValue: "23 грудня (ср)", defaultHomeIndex: 0 },
+      { id: "24.12", label: "24.12", sub: "чт • Святвечір", receiptValue: "24 грудня (чт, Святвечір)", defaultHomeIndex: 0 },
+      { id: "25.12", label: "25.12", sub: "пт • Різдво", receiptValue: "25 грудня (пт, Різдво)", defaultHomeIndex: 0 },
+      { id: "26.12", label: "26.12", sub: "сб • вихідний", receiptValue: "26 грудня (сб)", defaultHomeIndex: 0 },
+      { id: "27.12", label: "27.12", sub: "нд", receiptValue: "27 грудня (нд)", defaultHomeIndex: 0 },
+      { id: "28.12", label: "28.12", sub: "пн", receiptValue: "28 грудня (пн)", defaultHomeIndex: 0 },
+      { id: "29.12", label: "29.12", sub: "вт", receiptValue: "29 грудня (вт)", defaultHomeIndex: 0 },
+      { id: "30.12", label: "30.12", sub: "ср", receiptValue: "30 грудня (ср)", defaultHomeIndex: 0 },
+      { id: "31.12", label: "31.12", sub: "чт • Новий рік", receiptValue: "31 грудня (чт, Новий рік)", defaultHomeIndex: 0 },
+      { id: "01.01", label: "01.01", sub: "пт", receiptValue: "1 січня (пт)", defaultHomeIndex: 1 },
+      { id: "02.01", label: "02.01", sub: "сб", receiptValue: "2 січня (сб)", defaultHomeIndex: 1 },
+      { id: "03.01", label: "03.01", sub: "нд", receiptValue: "3 січня (нд)", defaultHomeIndex: 1 }
     ];
 
     // ==========================================
@@ -322,6 +322,8 @@
           }))
           .filter(item => item.isActive && item.title);
 
+        HomePointsModule.init(LOCATIONS);
+
         renderCategories();
         renderDateOptions();
         renderLocations();
@@ -338,11 +340,16 @@
     }
 
     function getOrderedWaypoints() {
-    return cartIds.map(id => LOCATIONS.find(loc => loc.id === id)).filter(Boolean);
+      return cartIds.map(id => LOCATIONS.find(loc => loc.id === id)).filter(Boolean);
     }
 
     function getFullRoute() {
-    return HomePointsModule.buildFullRoute(getOrderedWaypoints());
+      return HomePointsModule.buildFullRoute(getOrderedWaypoints());
+    }
+
+    function refreshCartView() {
+      renderCartItems();
+      RouteMapModule.render(getFullRoute());
     }
 
     function renderCategories() {
@@ -387,7 +394,13 @@
 
     function selectDate(dateId) {
       selectedDateId = dateId;
+      const dateObj = DATE_OPTIONS.find(d => d.id === dateId);
+      if (dateObj) {
+        HomePointsModule.syncWithDate(dateObj.defaultHomeIndex);
+      }
       renderDateOptions();
+      HomePointsModule.renderSelector("start-point-selector", refreshCartView);
+      refreshCartView();
     }
 
     function setCategory(catId) {
@@ -462,8 +475,7 @@
       }
       updateBottomBar();
       renderLocations();
-      renderCartItems();
-      RouteMapModule.render(getFullRoute());
+      refreshCartView();
     }
 
     function moveItem(index, direction) {
@@ -473,16 +485,16 @@
       cartIds[index] = cartIds[targetIndex];
       cartIds[targetIndex] = temp;
       renderLocations();
-      renderCartItems();
-      RouteMapModule.render(getFullRoute());
+      refreshCartView();
     }
 
     function handleOptimizeRoute() {
       const optimized = RouteMapModule.optimizeLocations(getFullRoute());
-      cartIds = optimized.map(item => item.id);
+      const start = HomePointsModule.getSelectedStart();
+      const newWaypoints = start && optimized[0]?.id === start.id ? optimized.slice(1) : optimized;
+      cartIds = newWaypoints.map(item => item.id);
       renderLocations();
-      renderCartItems();
-      RouteMapModule.render(optimized);
+      refreshCartView();
     }
 
     function updateBottomBar() {
@@ -491,22 +503,43 @@
 
     function renderCartItems() {
       const container = document.getElementById("cart-items-container");
-      const items = getFullRoute();
+      const start = HomePointsModule.getSelectedStart();
+      const items = getOrderedWaypoints();
+
+      let html = "";
+
+      if (start) {
+        html += `
+          <div class="flex items-center justify-between gap-2 bg-amber-50/90 p-2.5 rounded-xl border border-amber-200/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-amber-800 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                🏠
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-amber-950 truncate">Старт: ${start.title}</p>
+                <p class="text-[11px] text-amber-700">${start.district}</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-medium text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md shrink-0">База</span>
+          </div>
+        `;
+      }
 
       if (items.length === 0) {
-        container.innerHTML = `
+        html += `
           <p class="text-xs text-stone-400 italic py-3 text-center bg-stone-50 rounded-xl">
             Маршрут поки порожній — обери бодай одне місце зі списку!
           </p>
         `;
+        container.innerHTML = html;
         return;
       }
 
-      container.innerHTML = items.map((item, idx) => `
+      html += items.map((item, idx) => `
         <div class="flex items-center justify-between gap-2 bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-6 h-6 rounded-full bg-stone-900 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">
-              ${idx + 1}
+              ${start ? idx + 2 : idx + 1}
             </span>
             <div class="min-w-0">
               <p class="text-xs font-semibold text-stone-800 truncate">${item.title}</p>
@@ -538,6 +571,8 @@
           </div>
         </div>
       `).join("");
+
+      container.innerHTML = html;
     }
 
     function selectPace(btn) {
@@ -553,6 +588,7 @@
 
     function openCart() {
       renderDateOptions();
+      HomePointsModule.renderSelector("start-point-selector", refreshCartView);
       renderCartItems();
       document.getElementById("cart-modal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -567,22 +603,27 @@
     function resetOrderState() {
       cartIds = [];
       selectedDateId = "today";
+      HomePointsModule.syncWithDate(0);
       document.getElementById("order-note").value = "";
       updateBottomBar();
       renderLocations();
       renderCartItems();
       renderDateOptions();
+      HomePointsModule.renderSelector("start-point-selector", refreshCartView);
       RouteMapModule.render([]);
     }
 
     function generateReceiptText() {
-      const selectedItems = getFullRoute();
+      const start = HomePointsModule.getSelectedStart();
+      const selectedItems = getOrderedWaypoints();
+      const fullRoute = getFullRoute();
       const note = document.getElementById("order-note").value.trim();
       const dateObj = DATE_OPTIONS.find(d => d.id === selectedDateId) || DATE_OPTIONS[0];
 
       let lines = [
         "🎄 План побачень для Полінки і Владика",
         `📅 Дата: ${dateObj.receiptValue}`,
+        ...(start ? [`🏠 Старт: ${start.title} (${start.district})`] : []),
         "────────────────────"
       ];
 
@@ -591,6 +632,9 @@
       } else {
         selectedItems.forEach((item, index) => {
           lines.push(`${index + 1}. ${item.title} (${item.district})`);
+          if (item.mapsUrl) {
+            lines.push(`  📍 ${item.mapsUrl}`);
+          }
         });
       }
 
@@ -602,15 +646,8 @@
         lines.push(`Коментар: ${note}`);
       }
 
-      if (selectedItems.length === 0) {
-        lines.push("• Поки що без конкретних точок — покладаюся на твій вибір!");
-      } else {
-        selectedItems.forEach((item, index) => {
-          lines.push(`${index + 1}. ${item.title} (${item.district})`);
-          if (item.mapsUrl) {
-            lines.push(`  📍 ${item.mapsUrl}`);
-          }
-        });
+      if (fullRoute.length > 0) {
+        lines.push(`\n🗺️ Весь маршрут одразу:\n${RouteMapModule.buildGoogleMapsRouteUrl(fullRoute)}`);
       }
 
       lines.push("\nДо сплати: 0 zł / натурою 😽");
